@@ -1,3 +1,4 @@
+// TerminalProcess.ts
 import {
     ChildProcessWithoutNullStreams,
     spawn
