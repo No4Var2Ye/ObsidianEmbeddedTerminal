@@ -369,10 +369,18 @@ export class TerminalView extends ItemView {
         /*
          * PTY 后台服务脚本的绝对路径。
          */
-        const hostScriptPath =
+        // const hostScriptPath =
+        //     path.join(
+        //         this.pluginDirectory,
+        //         "pty-host.cjs"
+        //     );
+
+        // TODO: Win32 x64
+        const runtimeDirectory =
             path.join(
                 this.pluginDirectory,
-                "pty-host.cjs"
+                "runtime",
+                "win32-x64"
             );
 
         /*
@@ -381,7 +389,7 @@ export class TerminalView extends ItemView {
         try {
             this.process =
                 new TerminalProcess(
-                    hostScriptPath,
+                    runtimeDirectory,
                     vaultPath
                 );
         } catch (error) {

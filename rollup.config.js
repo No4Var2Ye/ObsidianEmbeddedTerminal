@@ -6,7 +6,7 @@ import postcss from 'rollup-plugin-postcss';
 import copy from "rollup-plugin-copy";
 
 export default {
-  input: "main.ts",
+  input: "src/main.ts",
 
   output: {
     file: "main.js",

@@ -6,6 +6,8 @@ import {
 
 import * as readline from "readline";
 
+import * as path from "path";
+
 interface HostMessage {
     type: "data" | "ready" | "exit" | "error";
     data?: string;
@@ -22,15 +24,29 @@ export class TerminalProcess {
         Array<(data: string) => void> = [];
 
     constructor(
-        hostScriptPath: string,
+        runtimeDirectory: string,
+        // hostScriptPath: string,
         cwd: string
     ) {
         /*
          * 使用普通 Node 子进程运行 node-pty。
          * windowsHide 保证不会弹出额外窗口。
          */
+        // TODO: Fix runtime
+        const nodeExecutable =
+            path.join(
+                runtimeDirectory,
+                "node.exe"
+            );
+
+        const hostScriptPath =
+            path.join(
+                runtimeDirectory,
+                "pty-host.cjs"
+            );
+
         this.child = spawn(
-            "node.exe",
+            nodeExecutable,
             [hostScriptPath],
             {
                 cwd,
@@ -41,7 +57,13 @@ export class TerminalProcess {
                     "pipe"
                 ],
                 env: {
-                    ...process.env
+                    ...process.env,
+
+                    NODE_PATH:
+                        path.join(
+                            runtimeDirectory,
+                            "node_modules"
+                        )
                 }
             }
         );

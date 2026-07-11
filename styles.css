@@ -389,6 +389,5 @@
     --terminal-white:
         #D8D8D8;
 
-    --terminal-bright-white:
-        #F8F8F8;
+    --terminal-bright-white:#F8F8F8;
 }

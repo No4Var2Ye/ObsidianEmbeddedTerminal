@@ -3,7 +3,7 @@ const path = require("path");
 const readline = require("readline");
 
 const pty = require(
-    path.join(__dirname, "native", "node-pty")
+    path.join(__dirname, "node_modules", "node-pty")
 );
 
 const DEFAULT_COLS = 80;
