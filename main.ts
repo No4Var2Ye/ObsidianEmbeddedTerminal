@@ -488,9 +488,17 @@ export default class EmbeddedTerminalPlugin extends Plugin {
     /**
      * 插件卸载时真正关闭所有终端会话。
      */
-    onunload(): void {
-        this.app.workspace.detachLeavesOfType(
-            VIEW_TYPE_TERMINAL
+    // onunload(): void {
+    //     this.app.workspace.detachLeavesOfType(
+    //         VIEW_TYPE_TERMINAL
+    //     );
+    // }
+
+    async onunload(): Promise<void> {
+
+        console.log(
+            "[embedded-terminal] unloaded"
         );
+
     }
 }

@@ -473,6 +473,34 @@ export class TerminalView extends ItemView {
     }
 
     /**
+     * 获取 Terminal 所在的 WorkspaceTabs。
+     *
+     * onOpen() 执行时 View 可能尚未完全挂载到 Workspace DOM，
+     * 因此不能依赖当时缓存到的结果。切换时重新解析一次，
+     * 并仅缓存仍连接在文档中的元素。
+     */
+    private resolveTabGroupEl(): HTMLElement | null {
+
+        if (
+            this.tabGroupEl &&
+            this.tabGroupEl.isConnected
+        ) {
+            return this.tabGroupEl;
+        }
+
+        const tabGroup =
+            this.containerEl.closest(
+                ".workspace-tabs"
+            ) as HTMLElement | null;
+
+        if (tabGroup) {
+            this.tabGroupEl = tabGroup;
+        }
+
+        return tabGroup;
+    }
+
+    /**
      * 返回终端是否处于快捷键隐藏状态。
      */
     public isHidden(): boolean {
@@ -490,56 +518,49 @@ export class TerminalView extends ItemView {
     public setHidden(hidden: boolean): void {
 
         /*
-         * 优先使用之前记录的 Tab Group。
-         * 如果不存在，则重新从 DOM 查找。
+         * onOpen() 可能早于 Workspace DOM 挂载完成，
+         * 所以这里必须延迟解析 WorkspaceTabs，
+         * 不能依赖 splitEl 或 onOpen() 时的查询结果。
          */
         const tabGroup =
-            this.tabGroupEl ??
-            (
-                this.containerEl.closest(".workspace-tabs") as HTMLElement | null
-            );
+            this.resolveTabGroupEl();
 
         if (!tabGroup) {
-            console.error("[embedded-terminal] Unable to find terminal workspace tab group.");
+            console.error(
+                "[embedded-terminal] Cannot find terminal workspace tabs"
+            );
             return;
         }
-
-        this.tabGroupEl = tabGroup;
-
-        /*
-         * 确认 DOM 容器存在后再更新状态，
-         * 避免状态和实际布局不一致。
-         */
-        this.hidden = hidden;
 
         if (hidden) {
             this.terminal?.blur();
-
-            /*
-             * 从 Obsidian 的 Flex 布局中暂时移除底栏。
-             *
-             * TerminalView 和后台 CMD 会话仍然保留。
-             */
-            tabGroup.style.display = "none";
-
-            return;
         }
 
         /*
-         * 恢复 Obsidian 原有布局样式。
+         * 隐藏 Terminal 所在的整个底部 Tab Group。
+         *
+         * 不 detach Leaf，不销毁 TerminalView，
+         * PTY 和 CMD 会话会继续运行。
          */
-        tabGroup.style.removeProperty("display");
+        tabGroup.classList.toggle(
+            "embedded-terminal-panel-hidden",
+            hidden
+        );
 
         /*
-         * 从 display:none 恢复后，
-         * 需要等待布局重新计算完成。
+         * 只有 DOM 操作成功后才更新状态，
+         * 避免出现“状态已隐藏、界面却没隐藏”的反向切换问题。
          */
-        requestAnimationFrame(() => {
+        this.hidden = hidden;
+
+        if (!hidden) {
             requestAnimationFrame(() => {
-                this.fitAndResize();
-                this.terminal?.focus();
+                requestAnimationFrame(() => {
+                    this.fitAndResize();
+                    this.terminal?.focus();
+                });
             });
-        });
+        }
     }
 
     /**
@@ -608,13 +629,14 @@ export class TerminalView extends ItemView {
          * 如果终端关闭前处于隐藏状态，
          * 先恢复 DOM，避免残留 display:none。
          */
-        this.tabGroupEl?.style.removeProperty("display");
+        this.tabGroupEl?.classList.remove(
+            "embedded-terminal-panel-hidden"
+        );
+
         this.hidden = false;
 
-        /*
-         * 停止尺寸监听。
-         */
         this.resizeObserver?.disconnect();
+
         this.resizeObserver = null;
 
         /*

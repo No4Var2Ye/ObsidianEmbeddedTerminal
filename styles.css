@@ -1,4 +1,3 @@
-
 /**
  * Copyright (c) 2014 The xterm.js authors. All rights reserved.
  * Copyright (c) 2012-2013, Christopher Jeffrey (MIT License)
@@ -220,6 +219,17 @@
    Embedded Terminal CSS
    ========================================================= */
 
+/*
+ * Ctrl + ` 隐藏整个 Terminal 底部面板。
+ *
+ * 使用独立类名，避免和主题或其他插件冲突。
+ * !important 用于覆盖 WorkspaceTabs 可能存在的显示规则。
+ */
+.workspace-tabs.embedded-terminal-panel-hidden {
+    display: none !important;
+}
+
+
 .workspace-leaf-content[data-type="embedded-terminal-view"] {
     min-width: 0;
     min-height: 0;
@@ -235,10 +245,6 @@
     padding: 0;
     overflow: hidden;
     box-sizing: border-box;
-}
-
-.workspace-tabs.terminal-hidden {
-    display:none;
 }
 
 .embedded-terminal-view {
