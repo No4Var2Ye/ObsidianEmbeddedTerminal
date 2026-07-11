@@ -2,8 +2,8 @@
   "id": "embedded-terminal",
   "name": "Embedded Terminal",
   "version": "1.3.0",
-  "minAppVersion":"1.5.0",
-  "description":"VS Code like terminal inside Obsidian",
+  "minAppVersion":"1.6.0",
+  "description": "VS Code–style terminal inside your vault.",
   "author": "NoVarYe",
   "isDesktopOnly": true
 }
